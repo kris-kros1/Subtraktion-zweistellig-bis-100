@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Subtraktion im 100er-Raum – Drei Schritte</title>
+
+  <style>
+
+    :root {
+
+      --bg: #f5f5f5;
+
+      --card: #ffffff;
+
+      --text: #222;
+
+      --blue: #8fc0ff;
+
+      --blue-dark: #4d8ff5;
+
+      --ok: #cfeecf;
+
+      --bad: #ffd7d7;
+
+    }
+
+    * {
+
+      box-sizing: border-box;
+
+    }
+
+    body {
+
+      margin: 0;
+
+      font-family: Arial, sans-serif;
+
+      background: var(--bg);
+
+      color: var(--text);
+
+      text-align: center;
+
+      padding: 24px;
+
+    }
+
+    .wrap {
+
+      max-width: 1200px;
+
+      margin: 0 auto;
+
+      background: var(--card);
+
+      border-radius: 20px;
+
+      padding: 24px;
+
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .08);
+
+    }
+
+    h1 {
+
+      margin: 0 0 8px;
+
+    }
+
+    .sub {
+
+      margin: 0 0 18px;
+
+      color: #555;
+
+    }
+
+    .controls {
+
+      display: flex;
+
+      justify-content: center;
+
+      gap: 10px;
+
+      flex-wrap: wrap;
+
+      margin-bottom: 20px;
+
+    }
+
+    button {
+
+      border: none;
+
+      border-radius: 12px;
+
+      padding: 12px 18px;
+
+      font-size: 16px;
+
+      cursor: pointer;
+
+      background: var(--blue);
+
+    }
+
+    button.primary {
+
+      background: var(--blue-dark);
+
+      color: #fff;
+
+    }
+
+    .grid {
+
+      display: grid;
+
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+
+      gap: 18px;
+
+      margin-top: 18px;
+
+    }
+
+    .task {
+
+      background: #fafafa;
+
+      border: 2px solid #e4e4e4;
+
+      border-radius: 18px;
+
+      padding: 18px 10px;
+
+      min-height: 230px;
+
+      display: flex;
+
+      flex-direction: column;
+
+      justify-content: center;
+
+    }
+
+    .topline,
+
+    .bottomline {
+
+      font-size: 27px;
+
+      line-height: 1.6;
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: center;
+
+      flex-wrap: nowrap;
+
+      gap: 7px;
+
+    }
+
+    .bottomline {
+
+      margin-top: 18px;
+
+    }
+
+    .slot {
+
+      min-width: 62px;
+
+      height: 48px;
+
+      border-bottom: 4px solid #222;
+
+      display: inline-flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      font-size: 27px;
+
+      cursor: pointer;
+
+      padding: 0 6px;
+
+      background: transparent;
+
+    }
+
+    .slot.small {
+
+      min-width: 42px;
+
+    }
+
+    .slot.medium {
+
+      min-width: 50px;
+
+    }
+
+    .slot.correct {
+
+      background: var(--ok);
+
+      border-radius: 8px;
+
+    }
+
+    .slot.wrong {
+
+      background: var(--bad);
+
+      border-radius: 8px;
+
+    }
+
+    .heart-target {
+
+      position: relative;
+
+      display: inline-flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      width: 132px;
+
+      height: 98px;
+
+      margin-left: 2px;
+
+    }
+
+    .heart-target svg {
+
+      position: absolute;
+
+      inset: 0;
+
+      width: 100%;
+
+      height: 100%;
+
+      pointer-events: none;
+
+      opacity: .38;
+
+    }
+
+    .heart-front {
+
+      position: relative;
+
+      display: inline-flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      gap: 7px;
+
+      padding-top: 6px;
+
+    }
+
+    .pool-title {
+
+      margin-top: 22px;
+
+      font-size: 17px;
+
+      color: #555;
+
+    }
+
+    .pool {
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      justify-content: center;
+
+      gap: 10px;
+
+      margin-top: 12px;
+
+      min-height: 58px;
+
+    }
+
+    .tile {
+
+      display: inline-flex;
+
+      align-items: center;
+
+      justify-content: center;
+
+      min-width: 58px;
+
+      padding: 12px 16px;
+
+      border-radius: 12px;
+
+      background: var(--blue);
+
+      font-size: 24px;
+
+      cursor: pointer;
+
+      user-select: none;
+
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .08);
+
+    }
+
+    .tile.selected {
+
+      background: var(--blue-dark);
+
+      color: #fff;
+
+      outline: 3px solid #dbe7ff;
+
+    }
+
+    .msg {
+
+      min-height: 28px;
+
+      margin-top: 16px;
+
+      font-size: 18px;
+
+    }
+
+    .hint {
+
+      margin-top: 8px;
+
+      color: #666;
+
+      font-size: 14px;
+
+    }
+
+    @media (max-width: 640px) {
+
+      body {
+
+        padding: 12px;
+
+      }
+
+      .wrap {
+
+        padding: 18px 8px;
+
+      }
+
+      .grid {
+
+        grid-template-columns: 1fr;
+
+      }
+
+      .task {
+
+        padding: 16px 4px;
+
+        overflow-x: auto;
+
+      }
+
+      .topline,
+
+      .bottomline {
+
+        font-size: 19px;
+
+        gap: 4px;
+
+        min-width: 335px;
+
+      }
+
+      .slot {
+
+        min-width: 48px;
+
+        height: 40px;
+
+        font-size: 21px;
+
+      }
+
+      .slot.small {
+
+        min-width: 32px;
+
+      }
+
+      .slot.medium {
+
+        min-width: 42px;
+
+      }
+
+      .heart-target {
+
+        width: 105px;
+
+        height: 82px;
+
+      }
+
+      .heart-front {
+
+        gap: 4px;
+
+        padding-top: 4px;
+
+      }
+
+      .tile {
+
+        min-width: 52px;
+
+        padding: 10px 14px;
+
+        font-size: 22px;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="wrap">
+
+    <h1>Subtraktion im 100er-Raum</h1>
+
+    <p class="sub">
+
+      Rechne in drei Schritten: erst die Zehner, dann bis zum Zehner und anschließend den Rest.
+
+    </p>
+
+    <div class="controls">
+
+      <button id="checkBtn" class="primary">Überprüfen</button>
+
+      <button id="clearBtn">Leeren</button>
+
+      <button id="newBtn">Neue 6 Aufgaben</button>
+
+    </div>
+
+    <div id="taskGrid" class="grid"></div>
+
+    <div class="pool-title">
+
+      Vorgegebene Zahlen zum Einsetzen:
+
+    </div>
+
+    <div id="pool" class="pool"></div>
+
+    <div id="msg" class="msg"></div>
+
+    <div class="hint">
+
+      Tipp: Zerlege zum Beispiel 17 in 10, 5 und 2:
+
+      65 − 10 − 5 − 2 = 48.
+
+    </div>
+
+  </div>
+
+  <script>
+
+    const state = {
+
+      tasks: [],
+
+      selectedValue: null
+
+    };
+
+    const grid = document.getElementById("taskGrid");
+
+    const pool = document.getElementById("pool");
+
+    const msg = document.getElementById("msg");
+
+    function shuffle(arr) {
+
+      const copy = arr.slice();
+
+      for (let i = copy.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+
+      }
+
+      return copy;
+
+    }
+
+    function randInt(min, max) {
+
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+
+    }
+
+    /*
+
+      Beispiel: 65 - 17
+
+      Zehnerschritt: 10
+
+      Nach dem Zehnerschritt: 55
+
+      Bis zum nächsten Zehner zurück: 5
+
+      Rest: 2
+
+      Rechnung:
+
+      65 - 10 - 5 - 2 = 48
+
+    */
+
+    function createTask(a, b) {
+
+      const tensStep = Math.floor(b / 10) * 10;
+
+      const onesPart = b % 10;
+
+      const afterTens = a - tensStep;
+
+      const toPreviousTen = afterTens % 10;
+
+      const remainingPart = onesPart - toPreviousTen;
+
+      return {
+
+        a,
+
+        b,
+
+        result: a - b,
+
+        tensStep,
+
+        toPreviousTen,
+
+        remainingPart
+
+      };
+
+    }
+
+    function generateTasks(count) {
+
+      const tasks = [];
+
+      const used = new Set();
+
+      while (tasks.length < count) {
+
+        /*
+
+          Die erste Zahl liegt zwischen 41 und 99.
+
+          Einerzahlen von 1 bis 8 sind möglich.
+
+        */
+
+        const a = randInt(41, 99);
+
+        const onesA = a % 10;
+
+        if (onesA === 0 || onesA === 9) {
+
+          continue;
+
+        }
+
+        /*
+
+          Es werden ein- bis vierstellige Zehnerschritte verwendet:
+
+          10, 20, 30 oder 40.
+
+        */
+
+        const possibleTens = [10, 20, 30, 40].filter(tens => {
+
+          return tens < a - 9;
+
+        });
+
+        if (possibleTens.length === 0) {
+
+          continue;
+
+        }
+
+        const tensStep =
+
+          possibleTens[randInt(0, possibleTens.length - 1)];
+
+        /*
+
+          Die Einerzahl des Subtrahenden muss größer sein
+
+          als die Einerzahl der ersten Zahl.
+
+          Dadurch entsteht nach dem Zehnerschritt
+
+          ein Zehnerübergang.
+
+        */
+
+        const minOnes = onesA + 1;
+
+        if (minOnes > 9) {
+
+          continue;
+
+        }
+
+        const onesPart = randInt(minOnes, 9);
+
+        const b = tensStep + onesPart;
+
+        if (b >= a) {
+
+          continue;
+
+        }
+
+        const task = createTask(a, b);
+
+        /*
+
+          Alle drei Rechenschritte sollen echte,
+
+          positive Zahlen enthalten.
+
+        */
+
+        if (
+
+          task.tensStep <= 0 ||
+
+          task.toPreviousTen <= 0 ||
+
+          task.remainingPart <= 0
+
+        ) {
+
+          continue;
+
+        }
+
+        const key = `${a}-${b}`;
+
+        if (!used.has(key)) {
+
+          used.add(key);
+
+          tasks.push(task);
+
+        }
+
+      }
+
+      state.tasks = tasks;
+
+    }
+
+    function buildTaskHTML(task, index) {
+
+      return `
+
+        <div class="task" data-task="${index}">
+
+          <div class="topline">
+
+            <span>${task.a}</span>
+
+            <span>−</span>
+
+            <span>${task.b}</span>
+
+            <span>=</span>
+
+            <span
+
+              class="slot"
+
+              data-answer="${task.result}"
+
+              aria-label="Ergebnis eintragen"
+
+            ></span>
+
+          </div>
+
+          <div class="bottomline">
+
+            <span>${task.a}</span>
+
+            <span>−</span>
+
+            <span
+
+              class="slot medium"
+
+              data-answer="${task.tensStep}"
+
+              aria-label="Zehnerschritt eintragen"
+
+            ></span>
+
+            <span>−</span>
+
+            <span
+
+              class="slot small"
+
+              data-answer="${task.toPreviousTen}"
+
+              aria-label="Schritt bis zum Zehner eintragen"
+
+            ></span>
+
+            <span>−</span>
+
+            <div class="heart-target">
+
+              <svg viewBox="0 0 120 100" aria-hidden="true">
+
+                <path
+
+                  d="M60 92 L52 84
+
+                     C20 56 8 43 8 25
+
+                     C8 13 18 4 30 4
+
+                     C41 4 49 11 60 24
+
+                     C71 11 79 4 90 4
+
+                     C102 4 112 13 112 25
+
+                     C112 43 100 56 68 84 Z"
+
+                  fill="white"
+
+                  stroke="#666"
+
+                  stroke-width="2"
+
+                ></path>
+
+              </svg>
+
+              <div class="heart-front">
+
+                <span
+
+                  class="slot small"
+
+                  data-answer="${task.remainingPart}"
+
+                  aria-label="Rest eintragen"
+
+                ></span>
+
+                <span>=</span>
+
+                <span
+
+                  class="slot"
+
+                  data-answer="${task.result}"
+
+                  aria-label="Ergebnis eintragen"
+
+                ></span>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      `;
+
+    }
+
+    function renderTasks() {
+
+      grid.innerHTML = state.tasks
+
+        .map((task, index) => buildTaskHTML(task, index))
+
+        .join("");
+
+      document.querySelectorAll(".slot").forEach(slot => {
+
+        slot.addEventListener("click", () => {
+
+          if (state.selectedValue === null) {
+
+            msg.textContent =
+
+              "Bitte wähle zuerst unten eine Zahl aus.";
+
+            return;
+
+          }
+
+          slot.textContent = state.selectedValue;
+
+          slot.classList.remove("correct", "wrong");
+
+          msg.textContent = "";
+
+        });
+
+      });
+
+    }
+
+    function renderPool() {
+
+      const values = [];
+
+      state.tasks.forEach(task => {
+
+        values.push(
+
+          task.result,
+
+          task.tensStep,
+
+          task.toPreviousTen,
+
+          task.remainingPart,
+
+          task.result
+
+        );
+
+      });
+
+      const mixedValues = shuffle(values);
+
+      pool.innerHTML = "";
+
+      mixedValues.forEach(value => {
+
+        const tile = document.createElement("div");
+
+        tile.className = "tile";
+
+        tile.textContent = value;
+
+        tile.dataset.value = value;
+
+        tile.addEventListener("click", () => {
+
+          document.querySelectorAll(".tile").forEach(otherTile => {
+
+            otherTile.classList.remove("selected");
+
+          });
+
+          tile.classList.add("selected");
+
+          state.selectedValue = tile.dataset.value;
+
+          msg.textContent = "";
+
+        });
+
+        pool.appendChild(tile);
+
+      });
+
+    }
+
+    function clearAll() {
+
+      document.querySelectorAll(".slot").forEach(slot => {
+
+        slot.textContent = "";
+
+        slot.classList.remove("correct", "wrong");
+
+      });
+
+      document.querySelectorAll(".tile").forEach(tile => {
+
+        tile.classList.remove("selected");
+
+      });
+
+      state.selectedValue = null;
+
+      msg.textContent = "";
+
+    }
+
+    function checkAll() {
+
+      let allCorrect = true;
+
+      let emptyFields = 0;
+
+      document.querySelectorAll(".slot").forEach(slot => {
+
+        const correctAnswer = String(slot.dataset.answer);
+
+        const enteredValue = slot.textContent.trim();
+
+        slot.classList.remove("correct", "wrong");
+
+        if (enteredValue === "") {
+
+          slot.classList.add("wrong");
+
+          emptyFields++;
+
+          allCorrect = false;
+
+        } else if (enteredValue === correctAnswer) {
+
+          slot.classList.add("correct");
+
+        } else {
+
+          slot.classList.add("wrong");
+
+          allCorrect = false;
+
+        }
+
+      });
+
+      if (allCorrect) {
+
+        msg.textContent = "✅ Super! Alles richtig.";
+
+      } else if (emptyFields > 0) {
+
+        msg.textContent =
+
+          "❌ Es sind noch nicht alle Felder richtig ausgefüllt.";
+
+      } else {
+
+        msg.textContent =
+
+          "❌ Einige Felder stimmen noch nicht.";
+
+      }
+
+    }
+
+    function newRound() {
+
+      state.selectedValue = null;
+
+      generateTasks(6);
+
+      renderTasks();
+
+      renderPool();
+
+      msg.textContent = "";
+
+    }
+
+    document
+
+      .getElementById("checkBtn")
+
+      .addEventListener("click", checkAll);
+
+    document
+
+      .getElementById("clearBtn")
+
+      .addEventListener("click", clearAll);
+
+    document
+
+      .getElementById("newBtn")
+
+      .addEventListener("click", newRound);
+
+    newRound();
+
+  </script>
+
+</body>
+
+</html>
